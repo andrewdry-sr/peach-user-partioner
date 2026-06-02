@@ -1,0 +1,20 @@
+# Logs
+logs
+*.log
+
+# Runtime data
+pids
+*.pid
+*.seed
+
+
+# python
+*.pyc
+
+# emacs
+*~
+
+.env# multi-arch CI
+
+.idea/
+CLAUDE.md

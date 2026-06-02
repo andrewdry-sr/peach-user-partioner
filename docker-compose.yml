@@ -1,0 +1,57 @@
+version: '3.4'
+
+x-adapter: &adapter1
+    command: >-
+                '{"MessageId":"4d180436-9147-4706-9d83-26af33c29c41", "ReceiptHandle": "AQEBXVua0H1f7wrIKCu0WgokPOK1APJ30rHd3wGtojnahls2qwH+485+mqw3n7mPfYwXxSMT/SDXeVKlGy+mg3FsCkOH/kGR81AB0rN/zRypX23/mtiuclEyxRlP9DLhmm0W/WI6EiYBSvAJtfEpTm+/xRUMIOiaiXvuDxiZ4nmu3h412SXI7iTaZqAPsnmK/Lfcp6xciEFVqWmnJtpGefYSb2vwn2SM8Efl4cChmL3Tt1VotlLZEp5d4hyfrusiKAH+192wsd9KC2/Um7tMWPdrKQwOxHWmuznirGijawWG768Kc2/PxNAxeYoyc23fJELanjL7jTLwbBjBkhEr+I0HwfMfIKFmj9CD5vc9KLil89L766lx7Gf4LF7LOxA9QAYZAIKNzHi5QiTBR79oYQTqnQ==", "MD5OfBody": "9c93403de51c32479028e632e693251a", "Body": "{\"Records\":[{\"eventVersion\":\"2.1\",\"eventSource\":\"aws:s3\",\"awsRegion\":\"eu-west-1\",\"eventTime\":\"2022-05-06T19:24:43.271Z\",\"eventName\":\"ObjectCreated:Put\",\"userIdentity\":{\"principalId\":\"AWS:AIDAQAFJNKLUYTJIYVEDX\"},\"requestParameters\":{\"sourceIPAddress\":\"88.162.233.67\"},\"responseElements\":{\"x-amz-request-id\":\"C4TS6A6Z28NWY0XR\",\"x-amz-id-2\":\"EonjMWqvZ5pPPebvfyTKgiHZ/jWe8yJo0I/mXEASPfDvhgLxninL394QnIHxwlncnyEJMQFr9Nx1BcrPzHR2q6tfTN5TPZV0\"},\"s3\":{\"s3SchemaVersion\":\"1.0\",\"configurationId\":\"ant1\",\"bucket\":{\"name\":\"matti-test-bucket\",\"ownerIdentity\":{\"principalId\":\"A3OWVAOLGZFX4W\"},\"arn\":\"arn:aws:s3:::matti-test-bucket\"},\"object\":{\"key\":\"__events_file_path__\",\"size\":689,\"eTag\":\"0002ef033c41b92bd2f4c1b218c6554a\",\"sequencer\":\"00627575FB37974BD7\"}}}]}"}'
+
+x-adapter: &adapter2
+    command: >-
+            '{"Records":[{"eventVersion":"2.1","eventSource":"aws:s3","awsRegion":"eu-west-1","eventTime":"2022-05-06T19:24:43.271Z","eventName":"ObjectCreated:Put","userIdentity":{"principalId":"AWS:AIDAQAFJNKLUYTJIYVEDX"},"requestParameters":{"sourceIPAddress":"88.162.233.67"},"responseElements":{"x-amz-request-id":"C4TS6A6Z28NWY0XR","x-amz-id-2":"EonjMWqvZ5pPPebvfyTKgiHZ/jWe8yJo0I/mXEASPfDvhgLxninL394QnIHxwlncnyEJMQFr9Nx1BcrPzHR2q6tfTN5TPZV0"},"s3":{"s3SchemaVersion":"1.0","configurationId":"ant1","bucket":{"name":"matti-test-bucket","ownerIdentity":{"principalId":"A3OWVAOLGZFX4W"},"arn":"arn:aws:s3:::matti-test-bucket"},"object":{"key":"peach-events/daily/sesr000000000088_events/22-11-01/sesr000000000088_events_0_0000030374.json.gz","size":117,"eTag":"0002ef033c41b92bd2f4c1b218c6554a","sequencer":"00627575FB37974BD7"}}}]}'
+
+
+services:
+  partitioner_python:
+    build:
+        context: .
+        dockerfile: python.Dockerfile
+    image: local/event-partitioner:python
+    container_name: partitioner_python
+    <<: *adapter2
+    environment:
+        - LOGLEVEL=DEBUG
+        - COMPRESSION_STRATEGY=STRG_STORAGE
+        - SENTRY_URL=${SENTRY_URL}
+    volumes:
+      - ~/.aws/:/root/.aws:ro
+    depends_on:
+      - "pushgateway"
+
+  prometheus:
+    image: prom/prometheus
+    command: --storage.tsdb.retention.time=60d --config.file=/etc/prometheus/prometheus.yml
+    ports:
+     - 9090:9090
+    # configs:
+    #   - source: prometheus
+    #     target: /etc/prometheus/prometheus.yml
+    volumes:
+      - /home/ubuntu/peach-events-partitioner:/etc/prometheus
+      - prometheus-data:/prometheus
+
+  pushgateway:
+    image: prom/pushgateway
+    ports:
+      - 9091:9091
+
+
+#   partitioner_unix:
+#     build:
+#         context: .
+#         dockerfile: unix.Dockerfile
+#     image: local/event-partitioner:unix
+#     <<: *adapter1
+#     environment:
+#         - LOGLEVEL=INFO
+ 
+volumes:
+  prometheus-data:

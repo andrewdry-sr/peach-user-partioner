@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "peach-user-partioner"
+version = "1.0.0"
+dependencies = [
+    "boto3",
+    "duckdb>=1.2",
+]
+requires-python = ">=3.11"
+authors = [
+  {name = "Dmytro Petruk", email = "petruk@ebu.ch"},
+]
+maintainers = [
+  {name = "Dmytro Petruk", email = "petruk@ebu.ch"}
+]
+description = "Process S3 files with events"
+readme = "README.md"
+keywords = ["s3", "json", "parquet", "duckdb"]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Programming Language :: Python"
+]
+
+[project.optional-dependencies]
+tests = [
+    "pytest",
+    "pytest_mock",
+    "pytest-cov",
+    "flake8",
+]
+
+[project.urls]
+Repository = ""
+

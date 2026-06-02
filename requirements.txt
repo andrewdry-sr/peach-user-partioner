@@ -1,0 +1,6 @@
+boto3==1.26.49
+sentry_sdk==1.5.11
+python-logging-loki==0.3.1
+orjson==3.10.18
+smart-open==6.2.0
+prometheus_client==0.15.0

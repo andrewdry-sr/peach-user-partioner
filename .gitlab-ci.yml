@@ -1,0 +1,47 @@
+include:
+  project: pipe/ci-template
+  file: ci-template.yml
+
+variables:
+  BUILD_ARCH: "arm64"
+
+# Partitioner
+build_partitioner:
+  extends: .build_ecr_arm64
+  variables:
+    DOCKER_FILE: python.Dockerfile
+    IMAGE: $CI_REGISTRY_IMAGE
+
+# Indexer
+create_ecr_repo_indexer:
+  extends: .create_ecr_repo
+  variables:
+    REPO: $CI_REGISTRY_IMAGE-indexer
+
+build_indexer:
+  extends: .build_ecr_arm64
+  variables:
+    DOCKER_FILE: indexer.Dockerfile
+    IMAGE: $CI_REGISTRY_IMAGE-indexer
+
+deploy_indexer:
+  extends: .deploy
+  variables:
+    IMAGE: $CI_REGISTRY_IMAGE-indexer
+
+# Converter
+create_ecr_repo_converter:
+  extends: .create_ecr_repo
+  variables:
+    REPO: $CI_REGISTRY_IMAGE-converter
+
+build_converter:
+  extends: .build_ecr_arm64
+  variables:
+    DOCKER_FILE: converter.Dockerfile
+    IMAGE: $CI_REGISTRY_IMAGE-converter
+
+deploy_converter:
+  extends: .deploy
+  variables:
+    IMAGE: $CI_REGISTRY_IMAGE-converter
